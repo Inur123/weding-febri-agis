@@ -113,13 +113,24 @@ export function useInvitationMusic() {
             }
             unlockAttached = false;
             window.removeEventListener('pointerdown', handleFirstGesture, true);
-            window.removeEventListener('touchstart', handleFirstGesture, true);
+            window.removeEventListener('touchend', handleFirstGesture, true);
+            window.removeEventListener('click', handleFirstGesture, true);
             window.removeEventListener('keydown', handleFirstGesture, true);
         };
 
         const handleFirstGesture = (event: Event) => {
             if (userPausedRef.current || !audio.paused) {
                 detachUnlockListeners();
+                return;
+            }
+            // Pada layar sentuh (iOS Safari / browser WhatsApp), pointerdown
+            // belum dihitung sebagai aktivasi media; biarkan touchend/click
+            // yang memicu audio.play() agar tidak bentrok dengan startingRef.
+            if (
+                event.type === 'pointerdown' &&
+                'pointerType' in event &&
+                (event as PointerEvent).pointerType === 'touch'
+            ) {
                 return;
             }
             const target = event.target;
@@ -141,7 +152,11 @@ export function useInvitationMusic() {
                 capture: true,
                 passive: true,
             });
-            window.addEventListener('touchstart', handleFirstGesture, {
+            window.addEventListener('touchend', handleFirstGesture, {
+                capture: true,
+                passive: true,
+            });
+            window.addEventListener('click', handleFirstGesture, {
                 capture: true,
                 passive: true,
             });
@@ -183,14 +198,14 @@ export function useInvitationMusic() {
         document.addEventListener('visibilitychange', onVisibilityChange);
         window.addEventListener('pagehide', onPageHide);
 
+        // Pasang listener interaksi pertama sejak awal agar sentuhan cepat tidak
+        // terlewat; handlePlay otomatis melepas listener saat audio mulai jalan.
+        attachUnlockListeners();
+
         // Mulai lagu langsung sejak halaman sampul; jika browser memblokir
-        // autoplay bersuara sebelum interaksi pertama, aktifkan pemutaran
-        // otomatis pada sentuhan/klik pertama di mana saja pada halaman.
-        void start({ silent: true }).then(() => {
-            if (audio.paused && !userPausedRef.current) {
-                attachUnlockListeners();
-            }
-        });
+        // autoplay bersuara sebelum interaksi pertama, sentuhan/klik pertama di
+        // mana saja (termasuk di iOS Safari & browser WhatsApp) langsung memutar.
+        void start({ silent: true });
 
         return () => {
             detachUnlockListeners();
