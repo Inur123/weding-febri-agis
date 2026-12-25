@@ -19,16 +19,8 @@ type WishForm = {
     attendance: Attendance | '';
     message: string;
 };
+
 type CoverPhase = 'closed' | 'exiting' | 'open';
-type OpeningSceneBounds = {
-    left: number;
-    top: number;
-    width: number;
-    height: number;
-    shiftX: number;
-    shiftY: number;
-    scale: number;
-};
 
 export function useInvitation(
     guestName: string,
@@ -44,9 +36,6 @@ export function useInvitation(
     const loadingRef = useRef(false);
     const openingTrackedRef = useRef(false);
     const [coverPhase, setCoverPhase] = useState<CoverPhase>('closed');
-    const [openingScene, setOpeningScene] = useState<OpeningSceneBounds | null>(
-        null,
-    );
     const [wishes, setWishes] = useState(initialWishes);
     const [wishTotal, setWishTotal] = useState(initialTotal);
     const [nextWishCursor, setNextWishCursor] = useState(initialNextCursor);
@@ -67,6 +56,34 @@ export function useInvitation(
     const openingTracker = useHttp({ guest_slug: guestSlug });
     const music = useInvitationMusic();
     useInvitationMotion(rootRef, coverPhase === 'open');
+
+    const finishOpening = useCallback(() => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = null;
+        setCoverPhase('open');
+    }, []);
+
+    const startInvitation = useCallback(
+        (isAuto: boolean) => {
+            if (coverPhase !== 'closed') return;
+            if (!openingTrackedRef.current) {
+                openingTrackedRef.current = true;
+                void openingTracker.post(markInvitationOpened.url(), {
+                    onHttpException: () => false,
+                    onNetworkError: () => false,
+                });
+            }
+            window.scrollTo(0, 0);
+            void music.start({ silent: isAuto });
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                finishOpening();
+                return;
+            }
+            setCoverPhase('exiting');
+            timerRef.current = setTimeout(finishOpening, 3150);
+        },
+        [coverPhase, finishOpening, music, openingTracker],
+    );
 
     useEffect(() => {
         if (!autoOpen) return;
@@ -132,7 +149,7 @@ export function useInvitation(
             unsubscribeLoader();
             cleanups.forEach((cleanup) => cleanup());
         };
-    }, []);
+    }, [autoOpen, startInvitation]);
 
     useEffect(() => {
         if (coverPhase !== 'open') {
@@ -188,57 +205,6 @@ export function useInvitation(
             if (frame) cancelAnimationFrame(frame);
         };
     }, [coverPhase]);
-
-    const finishOpening = useCallback(() => {
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = null;
-        setCoverPhase('open');
-    }, []);
-
-    useEffect(() => {
-        if (coverPhase !== 'exiting') return;
-        window.addEventListener('resize', finishOpening, { once: true });
-        return () => window.removeEventListener('resize', finishOpening);
-    }, [coverPhase, finishOpening]);
-
-    const startInvitation = (isAuto: boolean) => {
-        if (coverPhase !== 'closed') return;
-        if (!openingTrackedRef.current) {
-            openingTrackedRef.current = true;
-            void openingTracker.post(markInvitationOpened.url(), {
-                onHttpException: () => false,
-                onNetworkError: () => false,
-            });
-        }
-        window.scrollTo(0, 0);
-        void music.start({ silent: isAuto });
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            finishOpening();
-            return;
-        }
-        const scene = rootRef.current
-            ?.querySelector('.cover-art .garden-scene')
-            ?.getBoundingClientRect();
-        if (!scene || !scene.width || !scene.height) {
-            finishOpening();
-            return;
-        }
-        setOpeningScene({
-            left: scene.left,
-            top: scene.top,
-            width: scene.width,
-            height: scene.height,
-            shiftX: window.innerWidth / 2 - scene.left - scene.width / 2,
-            shiftY: window.innerHeight / 2 - scene.top - scene.height / 2,
-            scale:
-                Math.max(
-                    window.innerWidth / scene.width,
-                    window.innerHeight / scene.height,
-                ) * 1.12,
-        });
-        setCoverPhase('exiting');
-        timerRef.current = setTimeout(finishOpening, 3600);
-    };
 
     const openInvitation = () => startInvitation(false);
 
@@ -318,7 +284,6 @@ export function useInvitation(
         rootRef,
         mainTitleRef,
         coverPhase,
-        openingScene,
         openInvitation,
         finishOpening,
         activeSection,

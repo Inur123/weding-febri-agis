@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 $routePrefix = (string) config('fortify.prefix');
 
 Route::prefix($routePrefix)->group(function () use ($routePrefix) {
-    // Root subpath (mis. /dotul-rama) diarahkan ke halaman login project ini.
+    // Root subpath (mis. /febri-agis) diarahkan ke halaman login project ini.
     Route::redirect('/', $routePrefix === '' ? '/login' : "/{$routePrefix}/login")->name('home');
 
     // Halaman undangan publik (tanpa auth)

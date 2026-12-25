@@ -59,7 +59,21 @@ export function useInvitationMotion(
 
     useEffect(() => {
         const root = rootRef.current;
-        if (!root || !opened || !('IntersectionObserver' in window)) return;
+        if (
+            !root ||
+            !opened ||
+            !('IntersectionObserver' in window) ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+            return;
+        }
+
+        root.classList.add('is-motion-ready');
+
+        const revealElements = Array.from(
+            root.querySelectorAll<HTMLElement>('[data-reveal]'),
+        );
+
         const observer = new IntersectionObserver(
             (entries) => {
                 for (const entry of entries) {
@@ -69,11 +83,21 @@ export function useInvitationMotion(
                     }
                 }
             },
-            { threshold: 0.08 },
+            { threshold: 0.05, rootMargin: '0px 0px -24px 0px' },
         );
-        root.querySelectorAll('[data-reveal]').forEach((element) =>
-            observer.observe(element),
-        );
-        return () => observer.disconnect();
+
+        for (const element of revealElements) {
+            const rect = element.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.96) {
+                element.classList.add('is-visible');
+            } else {
+                observer.observe(element);
+            }
+        }
+
+        return () => {
+            observer.disconnect();
+            root.classList.remove('is-motion-ready');
+        };
     }, [rootRef, opened]);
 }

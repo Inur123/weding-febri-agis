@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/react';
 
 import { noTranslateProps, ProtectedText } from '@/components/protected-text';
-import Favicon from '../../images/wedding-garden.jpg';
+import Favicon from '../../images/heritage-share.jpg';
 
 export default function AppLogo() {
     const { name } = usePage().props;

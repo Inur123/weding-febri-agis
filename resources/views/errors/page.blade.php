@@ -24,21 +24,21 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="color-scheme" content="light only">
         <meta name="supported-color-schemes" content="light">
-        <meta name="theme-color" content="#fff9ed">
+        <meta name="theme-color" content="#faf5ee">
         <meta name="robots" content="noindex, nofollow">
-        <title>{{ $statusCode }} — {{ $details[0] }} | Dotul &amp; Rama</title>
+        <title>{{ $statusCode }} — {{ $details[0] }} | Febri &amp; Agis</title>
         <style>
             *, *::before, *::after { box-sizing: border-box; }
             :root, html, body { color-scheme: light; color-scheme: only light; }
-            html { background: #fff9ed; }
-            body { margin: 0; color: #442d34; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
+            html { background: #faf5ee; }
+            body { margin: 0; color: #38241f; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
             main { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 48px 20px; }
-            .card { width: 100%; max-width: 448px; padding: 40px 28px; border: 1px solid #e6c8cf; border-radius: 16px; background: #fffdf5; box-shadow: 0 18px 50px rgba(83, 43, 28, .07); }
-            .rule { width: 48px; height: 4px; margin-bottom: 32px; border-radius: 99px; background: #8e2948; }
-            .eyebrow { margin: 0; color: #8e2948; font-size: 12px; font-weight: 600; letter-spacing: .25em; text-transform: uppercase; }
-            .code { margin: 20px 0 0; color: #8e2948; font-family: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif; font-size: 60px; line-height: 1; }
+            .card { width: 100%; max-width: 448px; padding: 40px 28px; border: 1px solid #d7bfa6; border-radius: 16px; background: #fffdf9; box-shadow: 0 18px 50px rgba(82, 13, 23, .08); }
+            .rule { width: 48px; height: 4px; margin-bottom: 32px; border-radius: 99px; background: #6f1622; }
+            .eyebrow { margin: 0; color: #6f1622; font-size: 12px; font-weight: 600; letter-spacing: .25em; text-transform: uppercase; }
+            .code { margin: 20px 0 0; color: #6f1622; font-family: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif; font-size: 60px; line-height: 1; }
             h1 { margin: 20px 0 0; font-family: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif; font-size: 24px; font-weight: 600; line-height: 1.25; }
-            .description { margin: 12px 0 0; color: #786269; font-size: 14px; line-height: 28px; }
+            .description { margin: 12px 0 0; color: #745a50; font-size: 14px; line-height: 28px; }
             @media (min-width: 640px) {
                 .card { padding-right: 40px; padding-left: 40px; }
             }

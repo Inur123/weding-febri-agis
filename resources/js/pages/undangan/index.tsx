@@ -50,7 +50,7 @@ export default function UndanganIndex({
             </Head>
             <div
                 ref={model.rootRef}
-                className="undangan-wrapper garden-invitation"
+                className="undangan-wrapper heritage-invitation"
                 data-open={model.coverPhase === 'open'}
                 data-phase={model.coverPhase}
             >

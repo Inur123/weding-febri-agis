@@ -8,7 +8,7 @@ test('unknown pages use the invitation theme without Vite assets', function () {
         ->assertNotFound()
         ->assertSee('Undangan pernikahan')
         ->assertSee('Halaman tidak ditemukan')
-        ->assertSee('#fff9ed', false)
+        ->assertSee('#faf5ee', false)
         ->assertDontSee('resources/js/app.tsx');
 });
 

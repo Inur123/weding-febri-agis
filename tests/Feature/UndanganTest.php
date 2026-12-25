@@ -47,29 +47,29 @@ test('guest share message contains the guest name and personal invitation link',
 
     expect($guest->getShareMessage())
         ->toContain("Bapak/Ibu/Saudara/i\n*Zainur*")
-        ->toContain('Minggu 28 Maret 2027.')
+        ->toContain('Minggu, 31 Januari 2027.')
         ->toContain(route('undangan', ['to' => $guest->slug]))
         ->not->toContain('preview=')
-        ->toEndWith("Hormat kami,\nDotul & Rama");
+        ->toEndWith("Hormat kami,\nFebri & Agis");
 });
 
-test('invitation share metadata uses the garden illustration and personal guest name', function () {
+test('invitation share metadata uses the heritage illustration and personal guest name', function () {
     $guest = Guest::factory()->create(['name' => 'Zainur']);
 
     $response = $this->get(route('undangan', ['to' => $guest->slug]));
 
     $response
-        ->assertSee('Kepada Yth. Zainur, kami mengundang Anda untuk menghadiri pernikahan Dotul &amp; Rama.', false)
+        ->assertSee('Kepada Yth. Zainur, kami mengundang Anda untuk menghadiri pernikahan Febri &amp; Agis.', false)
         ->assertSee(InvitationAssets::shareImageUrl(), false)
-        ->assertSee('<meta property="og:image:width" content="1024" />', false)
-        ->assertSee('<meta property="og:image:height" content="1536" />', false)
-        ->assertSee('Ilustrasi undangan pernikahan Dotul dan Rama', false)
+        ->assertSee('<meta property="og:image:width" content="832" />', false)
+        ->assertSee('<meta property="og:image:height" content="1248" />', false)
+        ->assertSee('Ilustrasi undangan pernikahan Febri dan Agis', false)
         ->assertDontSee('?v=', false);
 
-    expect(resource_path('images/wedding-garden.jpg'))
+    expect(resource_path('images/heritage-share.jpg'))
         ->toBeFile()
-        ->and(getimagesize(resource_path('images/wedding-garden.jpg')))
-        ->toMatchArray([1024, 1536]);
+        ->and(getimagesize(resource_path('images/heritage-share.jpg')))
+        ->toMatchArray([832, 1248]);
 
     $response->assertInertia(fn ($page) => $page
         ->where('invitationAssets.style', InvitationAssets::styleUrls()['style'])
@@ -236,7 +236,7 @@ test('duplicate guest names get unique slugs', function () {
 
 test('invitation document language stays Indonesian regardless of the application locale', function (string $locale) {
     app()->setLocale($locale);
-    $guest = Guest::factory()->create(['name' => 'Dotul']);
+    $guest = Guest::factory()->create(['name' => 'Febri']);
 
     $this->get(route('undangan', ['to' => $guest->slug]))
         ->assertOk()
@@ -246,7 +246,7 @@ test('invitation document language stays Indonesian regardless of the applicatio
 })->with(['en', 'id']);
 
 test('all pages enforce light-only mode even when a dark appearance cookie is present', function () {
-    $guest = Guest::factory()->create(['name' => 'Dotul']);
+    $guest = Guest::factory()->create(['name' => 'Febri']);
 
     foreach ([route('undangan', ['to' => $guest->slug]), route('login')] as $url) {
         $this->withCookie('appearance', 'dark')

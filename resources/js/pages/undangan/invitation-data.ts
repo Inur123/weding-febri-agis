@@ -1,14 +1,11 @@
-import gardenStage from '../../../images/wedding-stage.jpg';
-import gardenStageFrame from '../../../images/wedding-stage-frame.webp';
-import coupleLayer from '../../../images/wedding-couple.webp';
-import gallery01 from '../../../images/prewedding/galeri-01.jpg';
-import gallery02 from '../../../images/prewedding/galeri-02.jpg';
-import gallery03 from '../../../images/prewedding/galeri-03.jpg';
-import gallery04 from '../../../images/prewedding/galeri-04.jpg';
-import gallery05 from '../../../images/prewedding/galeri-05.jpg';
-import gallery06 from '../../../images/prewedding/galeri-06.jpg';
+import heritageScenic from '../../../images/heritage-scenic.jpg';
+import heritageShare from '../../../images/heritage-share.jpg';
+import couplePortrait from '../../../images/prewedding/couple-portrait.jpg';
+import bridePortrait from '../../../images/prewedding/bride-portrait.jpg';
+import groomPortrait from '../../../images/prewedding/groom-portrait.jpg';
 
 export type Attendance = 'hadir' | 'tidak' | 'belum';
+
 export type Wish = {
     id: number;
     name: string;
@@ -16,140 +13,130 @@ export type Wish = {
     message: string;
 };
 
-const venueAddress =
-    'Babat, Randupitu, Kec. Gempol, Pasuruan, Jawa Timur 67155';
-const venueMapsUrl = 'https://share.google/mxBkoxAhuduii7tFc';
+export type GalleryPhoto = {
+    id: string;
+    src: string;
+    alt: string;
+    caption: string;
+    featured?: boolean;
+    width: number;
+    height: number;
+    objectPosition?: string;
+};
+
+const venueAddress = 'Ds. Kebonagung, Kec. Sawahan, Kab. Nganjuk, Jawa Timur';
+const venueMapsUrl = 'https://www.google.com/maps?q=-7.689476,111.806274';
 
 export const invitation = {
-    bride: {
-        short: 'Dotul',
-        first: 'Roudlotul',
-        last: 'Fadiyah',
-        full: 'Roudlotul Fadiyah',
-        father: 'Bapak M. Ainur Rofik',
-        mother: 'Ibu Latifatun Dzikriyah',
+    coupleDisplay: {
+        firstShort: 'Febri',
+        secondShort: 'Agis',
+        pairLabel: 'Febri & Agis',
+        pairAria: 'Febri dan Agis',
     },
     groom: {
-        short: 'Rama',
-        first: 'Ramadani',
-        last: 'Abdullah',
-        full: 'Ramadani Abdullah',
-        father: 'Bapak Supriyadi',
-        mother: 'Ibu Ida Khoiriyah',
+        short: 'Febri',
+        full: 'Ahmad Febri Kurniawan, S.E.',
+        role: 'Mempelai Pria',
+        childLabel: 'Putra dari',
+        father: 'Bapak Saeroni',
+        mother: 'Ibu Binti Amanah',
+        photo: groomPortrait,
+        photoAlt:
+            'Potret Ahmad Febri Kurniawan mengenakan busana beskap adat Jawa warna maroon',
+    },
+    bride: {
+        short: 'Agis',
+        full: 'Yaya Mugis Agisni',
+        role: 'Mempelai Wanita',
+        childLabel: 'Putri dari',
+        father: 'Abah Rosyid',
+        mother: 'Ibu Sri Wahyuni',
+        photo: bridePortrait,
+        photoAlt:
+            'Potret Yaya Mugis Agisni mengenakan kebaya putih dan batik adat Jawa membawa melati',
     },
     monogram: {
-        first: 'D',
-        second: 'R',
+        first: 'F',
+        second: 'A',
     },
-    stage: gardenStage,
-    stageFrame: gardenStageFrame,
-    couple: coupleLayer,
+    date: {
+        dayName: 'Minggu',
+        dayNumber: '31',
+        monthName: 'Januari',
+        year: '2027',
+        fullLabel: 'Minggu, 31 Januari 2027',
+        compactLabel: '31 JANUARI 2027',
+        countdownTargetIso: '2027-01-31T00:00:00+07:00',
+    },
+    musicTitle: 'Sarining Kartika',
+    scenicArtwork: heritageScenic,
+    shareArtwork: heritageShare,
+    coupleHeroPhoto: {
+        src: couplePortrait,
+        alt: 'Potret berdua Ahmad Febri Kurniawan dan Yaya Mugis Agisni dalam busana adat Jawa',
+        width: 1200,
+        height: 1600,
+    },
     gallery: [
         {
             id: '01',
-            src: gallery01,
-            alt: 'Potret berdua Roudlotul dan Ramadani dalam busana adat Jawa hitam emas',
-            caption: 'Potret berdua',
-            wide: true,
-            tilt: 'left' as const,
-            width: 1400,
-            height: 933,
+            src: couplePortrait,
+            alt: 'Potret berdua Febri dan Agis dalam balutan busana adat Jawa maroon dan kebaya putih',
+            caption: 'Potret Berdua',
+            featured: true,
+            width: 1200,
+            height: 1600,
+            objectPosition: 'center 18%',
         },
         {
             id: '02',
-            src: gallery02,
-            alt: 'Roudlotul dan Ramadani berpose hangat dengan payung tradisional berlatar senja keemasan',
-            caption: 'Hangat bersama',
-            wide: false,
-            tilt: 'left' as const,
-            width: 1000,
-            height: 1250,
+            src: bridePortrait,
+            alt: 'Potret anggun Yaya Mugis Agisni mengenakan kebaya putih brokat dan roncean melati',
+            caption: 'Rona Melati',
+            width: 900,
+            height: 1600,
+            objectPosition: 'center 14%',
         },
         {
             id: '03',
-            src: gallery03,
-            alt: 'Roudlotul dan Ramadani duduk bersimpuh saling menggenggam tangan dalam busana adat Jawa',
-            caption: 'Dalam doa',
-            wide: false,
-            tilt: 'right' as const,
-            width: 1000,
-            height: 1250,
+            src: groomPortrait,
+            alt: 'Potret Ahmad Febri Kurniawan duduk dengan beskap maroon dan keris adat Jawa',
+            caption: 'Wibawa Jawa',
+            width: 900,
+            height: 1600,
+            objectPosition: 'center 16%',
         },
-        {
-            id: '04',
-            src: gallery04,
-            alt: 'Roudlotul memegang kipas lipat berdiri di samping Ramadani di kursi ukir Jawa',
-            caption: 'Senyum berdua',
-            wide: false,
-            tilt: 'left' as const,
-            width: 1000,
-            height: 1250,
-        },
-        {
-            id: '05',
-            src: gallery05,
-            alt: 'Potret berdiri penuh Roudlotul dan Ramadani mengenakan kebaya beludru dan beskap',
-            caption: 'Langkah searah',
-            wide: false,
-            tilt: 'right' as const,
-            width: 1000,
-            height: 1250,
-        },
-        {
-            id: '06',
-            src: gallery06,
-            alt: 'Ramadani berdiri mendampingi Roudlotul yang duduk anggun di kursi ukir Jawa',
-            caption: 'Harmoni Jawa',
-            wide: true,
-            tilt: 'right' as const,
-            width: 1400,
-            height: 933,
-        },
-    ],
+    ] satisfies GalleryPhoto[],
+    quoteArabic:
+        'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِقَوْمٍ يَتَفَكَّرُونَ',
     quote: 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.',
     quoteSource: 'Q.S. Ar-Rum : 21',
     events: [
         {
-            name: 'Akad Nikah',
-            day: 'Sabtu',
-            date: '27',
-            month: 'Maret 2027',
-            time: '18.00 WIB – Selesai',
-            venue: 'Kediaman Mempelai Wanita',
-            address: venueAddress,
-            mapsUrl: venueMapsUrl,
-            calendarStart: '20270327',
-            calendarEnd: '20270328',
-        },
-        {
-            name: 'Resepsi',
+            name: 'Resepsi Pernikahan',
+            subtitle: 'Walimatul Ursy · Kediaman Mempelai Pria',
             day: 'Minggu',
-            date: '28',
-            month: 'Maret 2027',
-            time: 'Jam bebas',
-            venue: 'Kediaman Mempelai Wanita',
+            date: '31',
+            month: 'Januari 2027',
+            time: 'Sewaktu-waktu (Jam bebas)',
+            venue: 'Kediaman Mempelai Pria',
             address: venueAddress,
             mapsUrl: venueMapsUrl,
-            calendarStart: '20270328',
-            calendarEnd: '20270329',
+            calendarStart: '20270131',
+            calendarEnd: '20270201',
         },
     ],
     gifts: [
         {
-            id: 'bni',
-            provider: 'Bank BNI',
-            number: '1385116168',
-            holder: 'Roudlotul Fadiyah',
-        },
-        {
-            id: 'ewallet',
-            provider: 'GoPay & ShopeePay',
-            number: '08885657297',
-            holder: 'Roudlotul Fadiyah',
+            id: 'bri',
+            provider: 'Bank BRI',
+            number: '642401029567536',
+            holder: 'Ahmad Febri Kurniawan',
         },
     ],
     giftDelivery: {
-        recipient: 'Roudlotul Fadiyah',
+        recipient: 'Ahmad Febri Kurniawan',
         address: venueAddress,
     },
 };
@@ -168,21 +155,20 @@ export function formatAccountNumber(number: string): string {
 }
 
 export function getGoogleCalendarUrl(): string {
-    const [akad, reception] = invitation.events;
+    const [primaryEvent] = invitation.events;
     const parameters = new URLSearchParams({
         action: 'TEMPLATE',
-        text: `Pernikahan ${invitation.bride.short} & ${invitation.groom.short}`,
-        dates: `${reception.calendarStart}/${reception.calendarEnd}`,
+        text: `Pernikahan ${invitation.coupleDisplay.pairLabel}`,
+        dates: `${primaryEvent.calendarStart}/${primaryEvent.calendarEnd}`,
         ctz: 'Asia/Jakarta',
         details: [
-            `Pernikahan ${invitation.bride.full} & ${invitation.groom.full}`,
+            `Pernikahan ${invitation.groom.full} & ${invitation.bride.full}`,
             '',
-            `${akad.name}: ${akad.day}, ${akad.date} ${akad.month} · ${akad.time}`,
-            `${reception.name}: ${reception.day}, ${reception.date} ${reception.month} · ${reception.time}`,
-            `Lokasi: ${reception.venue}, ${reception.address}`,
-            `Google Maps: ${reception.mapsUrl}`,
+            `${primaryEvent.name}: ${primaryEvent.day}, ${primaryEvent.date} ${primaryEvent.month} · ${primaryEvent.time}`,
+            `Lokasi: ${primaryEvent.venue}, ${primaryEvent.address}`,
+            `Google Maps: ${primaryEvent.mapsUrl}`,
         ].join('\n'),
-        location: `${reception.venue}, ${reception.address}`,
+        location: `${primaryEvent.venue}, ${primaryEvent.address}`,
     });
 
     return `https://calendar.google.com/calendar/render?${parameters.toString()}`;

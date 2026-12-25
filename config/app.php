@@ -63,7 +63,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | APP_PATH_PREFIX dipakai ketika project di-mount di subpath (mis.
-    | https://undangan.example.com/dotul-rama). Jika ASSET_URL tidak diisi,
+    | https://undangan.example.com/febri-agis). Jika ASSET_URL tidak diisi,
     | aset Vite otomatis disajikan dari {APP_URL}/{APP_PATH_PREFIX}/build
     | agar tidak bentrok dengan project lain di subdomain yang sama.
     |

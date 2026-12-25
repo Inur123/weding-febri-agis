@@ -34,6 +34,13 @@ export default defineConfig({
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
+                bunny('Cormorant Garamond', {
+                    weights: [400, 500, 600, 700],
+                    styles: ['normal', 'italic'],
+                }),
+                bunny('Great Vibes', {
+                    weights: [400],
+                }),
             ],
         }),
         inertia(),

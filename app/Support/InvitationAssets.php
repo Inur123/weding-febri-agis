@@ -6,17 +6,15 @@ use Illuminate\Support\Facades\Vite;
 
 final class InvitationAssets
 {
-    public const COVER_IMAGE_SOURCE = 'resources/images/wedding-garden.jpg';
+    public const COVER_IMAGE_SOURCE = 'resources/images/heritage-share.jpg';
 
-    public const FAVICON_SOURCE = 'resources/images/wedding-garden.jpg';
+    public const FAVICON_SOURCE = 'resources/images/heritage-share.jpg';
 
-    public const SHARE_IMAGE_SOURCE = 'resources/images/wedding-garden.jpg';
+    public const SHARE_IMAGE_SOURCE = 'resources/images/heritage-share.jpg';
 
-    private const STAGE_IMAGE_SOURCE = 'resources/images/wedding-stage.jpg';
+    private const SCENIC_IMAGE_SOURCE = 'resources/images/heritage-scenic.jpg';
 
-    private const STAGE_FRAME_IMAGE_SOURCE = 'resources/images/wedding-stage-frame.webp';
-
-    private const COUPLE_IMAGE_SOURCE = 'resources/images/wedding-couple.webp';
+    private const COUPLE_PORTRAIT_SOURCE = 'resources/images/prewedding/couple-portrait.jpg';
 
     private const STYLE_SOURCE = 'resources/css/undangan/style.css';
 
@@ -37,19 +35,14 @@ final class InvitationAssets
         return Vite::asset(self::SHARE_IMAGE_SOURCE);
     }
 
-    public static function stageImageUrl(): string
+    public static function scenicImageUrl(): string
     {
-        return Vite::asset(self::STAGE_IMAGE_SOURCE);
+        return Vite::asset(self::SCENIC_IMAGE_SOURCE);
     }
 
-    public static function stageFrameImageUrl(): string
+    public static function couplePortraitUrl(): string
     {
-        return Vite::asset(self::STAGE_FRAME_IMAGE_SOURCE);
-    }
-
-    public static function coupleImageUrl(): string
-    {
-        return Vite::asset(self::COUPLE_IMAGE_SOURCE);
+        return Vite::asset(self::COUPLE_PORTRAIT_SOURCE);
     }
 
     /** @return array{style: string, compat: string} */

@@ -4,18 +4,22 @@ import {
     CalendarDays,
     Check,
     ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
     Copy,
-    Flower2,
     Gift,
     Heart,
     House,
     Images,
     MapPin,
     MessageCircle,
+    Music,
     Pause,
     Play,
     Send,
     Sparkles,
+    X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ProtectedText } from '@/components/protected-text';
@@ -24,13 +28,17 @@ import {
     formatAccountNumber,
     getGoogleCalendarUrl,
     invitation,
+    type GalleryPhoto,
 } from './invitation-data';
-import { GardenScene, InvitationCover } from './invitation-cover';
-import { GardenOrnament, GardenPetals } from './invitation-atmosphere';
+import { HeritageScenicPanel, InvitationCover } from './invitation-cover';
+import { FloralCornerSpray, LavenderPetals } from './invitation-atmosphere';
 import {
-    JavaneseCorner,
+    HeritageCorner,
+    HeritageOvalMirror,
+    JavaneseBatikBand,
     JavaneseGunungan,
-    TruntumDivider,
+    JavaneseHeritageCrest,
+    MelatiDivider,
     TruntumRosette,
 } from './invitation-javanese';
 import {
@@ -46,6 +54,44 @@ const navigation = [
     { id: 'galeri', label: 'Galeri', icon: Images },
     { id: 'ucapan', label: 'RSVP', icon: MessageCircle },
 ];
+
+type CountdownParts = {
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+    finished: boolean;
+};
+
+function computeCountdown(targetIso: string): CountdownParts {
+    const diff = new Date(targetIso).getTime() - Date.now();
+    if (Number.isNaN(diff) || diff <= 0) {
+        return { days: 0, hours: 0, minutes: 0, seconds: 0, finished: true };
+    }
+    const totalSeconds = Math.floor(diff / 1000);
+    return {
+        days: Math.floor(totalSeconds / 86400),
+        hours: Math.floor((totalSeconds % 86400) / 3600),
+        minutes: Math.floor((totalSeconds % 3600) / 60),
+        seconds: totalSeconds % 60,
+        finished: false,
+    };
+}
+
+function useCountdown(targetIso: string): CountdownParts {
+    const [parts, setParts] = useState<CountdownParts>(() =>
+        computeCountdown(targetIso),
+    );
+
+    useEffect(() => {
+        const tick = () => setParts(computeCountdown(targetIso));
+        tick();
+        const interval = window.setInterval(tick, 1000);
+        return () => window.clearInterval(interval);
+    }, [targetIso]);
+
+    return parts;
+}
 
 function useIsMobileLayout(): boolean {
     const [isMobile, setIsMobile] = useState(() =>
@@ -84,20 +130,15 @@ function CopyButton({
 
     useEffect(
         () => () => {
-            if (timerRef.current) {
-                clearTimeout(timerRef.current);
-            }
+            if (timerRef.current) clearTimeout(timerRef.current);
         },
         [],
     );
 
     const handleCopy = async () => {
-        if (timerRef.current) {
-            clearTimeout(timerRef.current);
-        }
+        if (timerRef.current) clearTimeout(timerRef.current);
 
         let success = false;
-
         try {
             await navigator.clipboard.writeText(value);
             success = true;
@@ -140,6 +181,93 @@ function CopyButton({
     );
 }
 
+function GalleryLightbox({
+    photos,
+    activeIndex,
+    onClose,
+    onNavigate,
+}: {
+    photos: GalleryPhoto[];
+    activeIndex: number;
+    onClose: () => void;
+    onNavigate: (nextIndex: number) => void;
+}) {
+    const photo = photos[activeIndex];
+
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                onClose();
+            } else if (event.key === 'ArrowRight') {
+                onNavigate((activeIndex + 1) % photos.length);
+            } else if (event.key === 'ArrowLeft') {
+                onNavigate((activeIndex - 1 + photos.length) % photos.length);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [activeIndex, onClose, onNavigate, photos.length]);
+
+    if (!photo) return null;
+
+    return (
+        <div
+            className="gallery-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={photo.caption}
+            onClick={onClose}
+        >
+            <div
+                className="gallery-lightbox__dialog"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <button
+                    type="button"
+                    className="gallery-lightbox__close"
+                    onClick={onClose}
+                    aria-label="Tutup pratinjau foto"
+                >
+                    <X size={20} />
+                </button>
+                <button
+                    type="button"
+                    className="gallery-lightbox__nav gallery-lightbox__nav--prev"
+                    onClick={() =>
+                        onNavigate(
+                            (activeIndex - 1 + photos.length) % photos.length,
+                        )
+                    }
+                    aria-label="Foto sebelumnya"
+                >
+                    <ChevronLeft size={22} />
+                </button>
+                <figure className="gallery-lightbox__figure">
+                    <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        width={photo.width}
+                        height={photo.height}
+                    />
+                    <figcaption>
+                        <span>{photo.id}</span> {photo.caption}
+                    </figcaption>
+                </figure>
+                <button
+                    type="button"
+                    className="gallery-lightbox__nav gallery-lightbox__nav--next"
+                    onClick={() =>
+                        onNavigate((activeIndex + 1) % photos.length)
+                    }
+                    aria-label="Foto berikutnya"
+                >
+                    <ChevronRight size={22} />
+                </button>
+            </div>
+        </div>
+    );
+}
+
 export function InvitationMarkup({
     guestName,
     model,
@@ -150,6 +278,11 @@ export function InvitationMarkup({
     const opened = model.coverPhase === 'open';
     const shellMounted = model.coverPhase !== 'closed';
     const isMobileLayout = useIsMobileLayout();
+    const countdown = useCountdown(invitation.date.countdownTargetIso);
+    const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+    const couplePeople = [invitation.groom, invitation.bride];
+
     return (
         <>
             {!opened && <InvitationCover guestName={guestName} model={model} />}
@@ -161,296 +294,514 @@ export function InvitationMarkup({
                 >
                     <aside
                         className="invitation-aside"
-                        aria-label="Dotul dan Rama"
+                        aria-label={invitation.coupleDisplay.pairAria}
                     >
-                        <div className="aside-heading">
-                            <p className="eyebrow">The wedding of</p>
-                            <ProtectedText as="p">
-                                {invitation.bride.short} <em>&</em>
-                                <br />
-                                {invitation.groom.short}
-                            </ProtectedText>
-                        </div>
-                        {!isMobileLayout && <GardenScene />}
+                        {!isMobileLayout && (
+                            <HeritageScenicPanel centerContent="monogram" />
+                        )}
                         <div className="aside-bottom">
-                            <span>28 MARET 2027</span>
-                            <span>WITH LOVE, D & R</span>
+                            <span>{invitation.date.compactLabel}</span>
+                            <span>
+                                {invitation.monogram.first} &amp;{' '}
+                                {invitation.monogram.second} · NGANJUK
+                            </span>
                         </div>
                     </aside>
+
                     <main className="invitation-content">
-                        <section
-                            id="beranda"
-                            className="welcome-section section-paper"
-                        >
-                            <GardenOrnament />
-                            <div className="page-topline">
-                                <span>
-                                    {invitation.monogram.first} &{' '}
-                                    {invitation.monogram.second}
-                                </span>
-                                <span>UNDANGAN PERNIKAHAN</span>
-                                <TruntumRosette size="sm" />
-                            </div>
-                            <div className="welcome-copy">
-                                <JavaneseGunungan
-                                    tone="raspberry"
-                                    size={62}
-                                    className="welcome-gunungan"
-                                />
-                                <p className="eyebrow">
-                                    Bismillahirrahmanirrahim
-                                </p>
-                                <h1 ref={model.mainTitleRef} tabIndex={-1}>
-                                    We are
-                                    <br />
-                                    <em>Getting Married!</em>
-                                </h1>
-                                <TruntumDivider
-                                    tone="raspberry"
-                                    className="welcome-truntum"
-                                />
-                                <p>
-                                    Dengan memohon rahmat dan rida Allah SWT,
-                                    <br />
-                                    kami mengundang Anda merayakan pernikahan
-                                </p>
-                                <ProtectedText
-                                    as="div"
-                                    className="welcome-names"
+                        {/* 01 · HERO SECTION: SCENIC MIRROR ON MOBILE, PORTRAIT EDITORIAL ON DESKTOP */}
+                        <section id="beranda" className="hero-scenic-section">
+                            <img
+                                className="hero-scenic-section__bg"
+                                src={invitation.scenicArtwork}
+                                alt=""
+                                aria-hidden="true"
+                                width="832"
+                                height="1248"
+                                loading="eager"
+                            />
+                            <div
+                                className="hero-scenic-section__veil"
+                                aria-hidden="true"
+                            />
+
+                            <div className="hero-scenic-section__inner">
+                                <div className="page-topline">
+                                    <span>
+                                        {invitation.monogram.first} &amp;{' '}
+                                        {invitation.monogram.second}
+                                    </span>
+                                    <span>UNDANGAN PERNIKAHAN</span>
+                                    <TruntumRosette size="sm" tone="mauve" />
+                                </div>
+
+                                {isMobileLayout ? (
+                                    <div className="hero-mirror-stage hero-stagger">
+                                        <div
+                                            className="hero-mirror-float"
+                                            data-loop
+                                        >
+                                            <HeritageOvalMirror
+                                                size="lg"
+                                                mode="text"
+                                            >
+                                                <p className="mirror-eyebrow">
+                                                    The Wedding Of
+                                                </p>
+                                                <h1
+                                                    ref={model.mainTitleRef}
+                                                    tabIndex={-1}
+                                                    className="mirror-names mirror-names--hero"
+                                                >
+                                                    <ProtectedText>
+                                                        {
+                                                            invitation
+                                                                .coupleDisplay
+                                                                .firstShort
+                                                        }
+                                                    </ProtectedText>
+                                                    <span className="mirror-amp">
+                                                        &amp;
+                                                    </span>
+                                                    <ProtectedText>
+                                                        {
+                                                            invitation
+                                                                .coupleDisplay
+                                                                .secondShort
+                                                        }
+                                                    </ProtectedText>
+                                                </h1>
+                                                <p className="mirror-date">
+                                                    {invitation.date.fullLabel}
+                                                </p>
+                                            </HeritageOvalMirror>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="hero-editorial-stage hero-stagger">
+                                        <p className="eyebrow hero-editorial-eyebrow">
+                                            Walimatul Ursy · Save The Date
+                                        </p>
+                                        <h1
+                                            ref={model.mainTitleRef}
+                                            tabIndex={-1}
+                                            className="hero-editorial-title"
+                                        >
+                                            <ProtectedText>
+                                                {
+                                                    invitation.coupleDisplay
+                                                        .firstShort
+                                                }
+                                            </ProtectedText>
+                                            <span className="script-amp">
+                                                &amp;
+                                            </span>
+                                            <ProtectedText>
+                                                {
+                                                    invitation.coupleDisplay
+                                                        .secondShort
+                                                }
+                                            </ProtectedText>
+                                        </h1>
+                                        <p className="hero-editorial-date">
+                                            {invitation.date.fullLabel} ·
+                                            Sawahan, Nganjuk
+                                        </p>
+
+                                        <div className="hero-portrait-frame">
+                                            <img
+                                                src={
+                                                    invitation.coupleHeroPhoto
+                                                        .src
+                                                }
+                                                alt={
+                                                    invitation.coupleHeroPhoto
+                                                        .alt
+                                                }
+                                                width={
+                                                    invitation.coupleHeroPhoto
+                                                        .width
+                                                }
+                                                height={
+                                                    invitation.coupleHeroPhoto
+                                                        .height
+                                                }
+                                                loading="eager"
+                                                decoding="async"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="hero-countdown">
+                                    {countdown.finished ? (
+                                        <p className="countdown-finished">
+                                            Hari Bahagia Telah Tiba
+                                        </p>
+                                    ) : (
+                                        <div
+                                            className="countdown-grid"
+                                            aria-label="Hitung mundur hari pernikahan"
+                                        >
+                                            {[
+                                                {
+                                                    value: countdown.days,
+                                                    label: 'Hari',
+                                                },
+                                                {
+                                                    value: countdown.hours,
+                                                    label: 'Jam',
+                                                },
+                                                {
+                                                    value: countdown.minutes,
+                                                    label: 'Menit',
+                                                },
+                                                {
+                                                    value: countdown.seconds,
+                                                    label: 'Detik',
+                                                },
+                                            ].map((unit) => (
+                                                <div
+                                                    className="countdown-pill"
+                                                    key={unit.label}
+                                                >
+                                                    <strong>
+                                                        {String(
+                                                            unit.value,
+                                                        ).padStart(2, '0')}
+                                                    </strong>
+                                                    <span>{unit.label}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <JavaneseHeritageCrest className="hero-crest" />
+
+                                <a
+                                    className="text-link hero-scroll"
+                                    href="#kisah-ayat"
                                 >
-                                    {invitation.bride.short}
-                                    <span>&</span>
-                                    {invitation.groom.short}
-                                </ProtectedText>
-                                <p className="welcome-date">
-                                    Minggu, 28 Maret 2027
-                                </p>
-                                <a className="text-link" href="#mempelai">
-                                    Lihat mempelai <ArrowDown size={16} />
+                                    Gulir ke bawah <ArrowDown size={15} />
                                 </a>
                             </div>
-                            <div className="mobile-scene">
-                                {isMobileLayout && <GardenScene />}
-                            </div>
-                            <div className="quote-block" data-reveal>
+                        </section>
+
+                        <JavaneseBatikBand tone="mauve" />
+
+                        {/* 02 · COUPLE PORTRAIT SHOWCASE (MOBILE) + Q.S. AR-RUM : 21 */}
+                        <section
+                            id="kisah-ayat"
+                            className="portrait-quote-section section-paper section-spacing"
+                        >
+                            <FloralCornerSpray side="left" tone="mauve" />
+                            <FloralCornerSpray side="right" tone="mauve" />
+
+                            {isMobileLayout && (
+                                <div className="couple-showcase" data-reveal>
+                                    <div className="couple-showcase__frame">
+                                        <img
+                                            src={invitation.coupleHeroPhoto.src}
+                                            alt={invitation.coupleHeroPhoto.alt}
+                                            width={
+                                                invitation.coupleHeroPhoto.width
+                                            }
+                                            height={
+                                                invitation.coupleHeroPhoto
+                                                    .height
+                                            }
+                                            loading="eager"
+                                            decoding="async"
+                                        />
+                                    </div>
+                                    <p className="couple-showcase__caption">
+                                        {invitation.coupleDisplay.pairLabel} ·{' '}
+                                        {invitation.date.compactLabel}
+                                    </p>
+                                </div>
+                            )}
+
+                            <div className="quote-card" data-reveal>
                                 <JavaneseGunungan
-                                    tone="raspberry"
-                                    size={66}
+                                    tone="mauve"
+                                    size={54}
                                     className="quote-gunungan"
                                 />
+                                <p className="quote-arabic" dir="rtl" lang="ar">
+                                    {invitation.quoteArabic}
+                                </p>
                                 <blockquote>“{invitation.quote}”</blockquote>
                                 <cite>{invitation.quoteSource}</cite>
                             </div>
                         </section>
 
+                        {/* 03 · MEMPELAI (GROOM FIRST · NGANJUK GROOM-SIDE CELEBRATION) */}
                         <section
                             id="mempelai"
-                            className="couple-section section-paper section-spacing"
+                            className="couple-section section-mist section-spacing"
                         >
-                            <GardenOrnament side="left" />
                             <div className="section-heading" data-reveal>
-                                <p className="eyebrow">Dua nama, satu doa</p>
-                                <h2>Yang berbahagia</h2>
-                                <TruntumDivider tone="raspberry" />
+                                <p className="eyebrow">
+                                    Bismillahirrahmanirrahim
+                                </p>
+                                <p className="salam-heading">
+                                    Assalamu’alaikum Warahmatullahi Wabarakatuh
+                                </p>
+                                <h2>Mempelai Berbahagia</h2>
+                                <MelatiDivider tone="mauve" />
+                                <p>
+                                    Dengan memohon rahmat dan rida Allah SWT,
+                                    kami bermaksud menyelenggarakan pernikahan
+                                    putra-putri kami:
+                                </p>
                             </div>
-                            <div className="couple-details" data-reveal>
-                                <article className="couple-person">
-                                    <p className="eyebrow">Mempelai wanita</p>
-                                    <ProtectedText as="h3">
-                                        {invitation.bride.full}
-                                    </ProtectedText>
-                                    <p className="couple-parents">
-                                        Putri dari
-                                        <br />
-                                        <ProtectedText>
-                                            {invitation.bride.father}
-                                        </ProtectedText>
-                                        <br />
-                                        <ProtectedText>
-                                            &amp; {invitation.bride.mother}
-                                        </ProtectedText>
-                                    </p>
-                                </article>
-                                <div
-                                    className="couple-connector"
-                                    aria-hidden="true"
-                                >
-                                    <span className="couple-connector__line" />
-                                    <span className="couple-connector__amp">
-                                        &amp;
-                                    </span>
-                                    <span className="couple-connector__line" />
-                                </div>
-                                <article className="couple-person">
-                                    <p className="eyebrow">Mempelai pria</p>
-                                    <ProtectedText as="h3">
-                                        {invitation.groom.full}
-                                    </ProtectedText>
-                                    <p className="couple-parents">
-                                        Putra dari
-                                        <br />
-                                        <ProtectedText>
-                                            {invitation.groom.father}
-                                        </ProtectedText>
-                                        <br />
-                                        <ProtectedText>
-                                            &amp; {invitation.groom.mother}
-                                        </ProtectedText>
-                                    </p>
-                                </article>
+
+                            <div className="couple-profiles">
+                                {couplePeople.map((person, index) => (
+                                    <div
+                                        key={person.short}
+                                        className="couple-profile-group"
+                                    >
+                                        <article
+                                            className="couple-card"
+                                            data-reveal
+                                        >
+                                            <div className="couple-card__arch">
+                                                <img
+                                                    src={person.photo}
+                                                    alt={person.photoAlt}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    width="900"
+                                                    height="1600"
+                                                />
+                                            </div>
+                                            <p className="eyebrow couple-card__role">
+                                                {person.role}
+                                            </p>
+                                            <ProtectedText
+                                                as="h3"
+                                                className="couple-card__name"
+                                            >
+                                                {person.full}
+                                            </ProtectedText>
+                                            <p className="couple-card__parents">
+                                                {person.childLabel}
+                                                <br />
+                                                <ProtectedText>
+                                                    {person.father}
+                                                </ProtectedText>
+                                                <br />
+                                                <ProtectedText>
+                                                    &amp; {person.mother}
+                                                </ProtectedText>
+                                            </p>
+                                        </article>
+
+                                        {index === 0 && (
+                                            <div
+                                                className="couple-connector"
+                                                aria-hidden="true"
+                                            >
+                                                <span className="couple-connector__line" />
+                                                <span className="couple-connector__amp">
+                                                    &amp;
+                                                </span>
+                                                <span className="couple-connector__line" />
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
                             </div>
                         </section>
 
+                        <JavaneseBatikBand tone="plum" />
+
+                        {/* 04 · ACARA — SIGNATURE WARM MULBERRY-PLUM BAND + CRISP WHITE ARCH CARD */}
                         <section
                             id="acara"
                             className="events-section section-spacing"
                         >
-                            <div className="section-heading" data-reveal>
-                                <p className="eyebrow">Lingkari tanggalnya</p>
-                                <h2>
-                                    Dua hari
-                                    <br />
-                                    <em>penuh bahagia.</em>
-                                </h2>
-                                <TruntumDivider tone="olive" />
+                            <FloralCornerSpray side="left" tone="ivory" />
+                            <FloralCornerSpray side="right" tone="ivory" />
+
+                            <div
+                                className="section-heading section-heading--light"
+                                data-reveal
+                            >
+                                <p className="eyebrow">Save The Date</p>
+                                <h2>Rangkaian Acara</h2>
+                                <MelatiDivider tone="ivory" />
                                 <p>
-                                    Kehadiran dan doa Anda akan melengkapi
-                                    <br />
-                                    hari istimewa kami.
+                                    Merupakan suatu kehormatan dan kebahagiaan
+                                    bagi kami apabila Bapak/Ibu/Saudara/i
+                                    berkenan hadir untuk memberikan doa restu.
                                 </p>
                             </div>
+
                             <div className="event-list">
-                                {invitation.events.map((event, index) => (
+                                {invitation.events.map((event) => (
                                     <article
-                                        className="event-card"
+                                        className="event-arch-card"
                                         key={event.name}
                                         data-reveal
                                     >
-                                        <span className="event-number">
-                                            0{index + 1}
-                                        </span>
-                                        {index === 0 ? (
-                                            <JavaneseGunungan
-                                                tone="olive"
-                                                size={58}
-                                                className="event-gunungan"
-                                            />
-                                        ) : (
-                                            <Flower2
-                                                size={30}
-                                                strokeWidth={1}
-                                            />
-                                        )}
-                                        <JavaneseCorner
+                                        <HeritageCorner
                                             position="bottom-left"
-                                            tone="olive"
+                                            tone="mauve"
                                         />
-                                        <JavaneseCorner
+                                        <HeritageCorner
                                             position="bottom-right"
-                                            tone="olive"
+                                            tone="mauve"
                                         />
+                                        <JavaneseGunungan
+                                            tone="mauve"
+                                            size={50}
+                                            className="event-gunungan"
+                                        />
+                                        <p className="eyebrow event-arch-card__sub">
+                                            {event.subtitle}
+                                        </p>
                                         <h3>{event.name}</h3>
                                         <div className="event-date">
-                                            <span>{event.day}</span>
+                                            <span className="event-date__day">
+                                                {event.day}
+                                            </span>
                                             <strong>{event.date}</strong>
-                                            <span>{event.month}</span>
+                                            <span className="event-date__month">
+                                                {event.month}
+                                            </span>
                                         </div>
                                         <div className="event-info">
-                                            <p>{event.time}</p>
+                                            <p className="event-time">
+                                                <Clock size={14} />
+                                                <span>{event.time}</span>
+                                            </p>
                                             <h4>{event.venue}</h4>
-                                            <ProtectedText as="p">
+                                            <ProtectedText
+                                                as="p"
+                                                className="event-address"
+                                            >
                                                 {event.address}
                                             </ProtectedText>
                                         </div>
                                         <a
-                                            className="location-link"
+                                            className="location-button"
                                             href={event.mapsUrl}
                                             target="_blank"
                                             rel="noreferrer"
                                         >
-                                            <MapPin size={16} /> Buka Google
-                                            Maps <ArrowUpRight size={15} />
+                                            <MapPin size={15} />
+                                            <span>Buka Google Maps</span>
+                                            <ArrowUpRight size={14} />
                                         </a>
                                     </article>
                                 ))}
                             </div>
-                            <a
-                                className="garden-button garden-button--outline"
-                                href={getGoogleCalendarUrl()}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                <CalendarDays size={17} /> Simpan ke Google
-                                Calendar <ArrowUpRight size={17} />
-                            </a>
-                            <p className="calendar-note">
-                                Tambahkan pengingat Resepsi (Minggu, 28 Maret
-                                2027) ke Google Calendar.
-                            </p>
+
+                            <div className="calendar-action" data-reveal>
+                                <a
+                                    className="heritage-button heritage-button--ivory"
+                                    href={getGoogleCalendarUrl()}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <CalendarDays size={16} />
+                                    <span>Simpan ke Google Calendar</span>
+                                    <ArrowUpRight size={15} />
+                                </a>
+                                <p className="calendar-note">
+                                    Tambahkan pengingat{' '}
+                                    {invitation.date.fullLabel} ke kalender
+                                    Anda.
+                                </p>
+                            </div>
                         </section>
 
+                        <JavaneseBatikBand tone="mauve" />
+
+                        {/* 05 · GALERI FOTO PREWEDDING */}
                         <section
                             id="galeri"
-                            className="gallery-section section-spacing"
+                            className="gallery-section section-paper section-spacing"
                             aria-label="Galeri foto"
                         >
+                            <div className="section-heading" data-reveal>
+                                <p className="eyebrow">Momen Berharga</p>
+                                <h2>Galeri Potret</h2>
+                                <MelatiDivider tone="mauve" />
+                                <p>Ketuk foto untuk melihat tampilan penuh.</p>
+                            </div>
+
                             <div className="gallery-grid" data-reveal>
-                                {invitation.gallery.map((photo) => (
+                                {invitation.gallery.map((photo, index) => (
                                     <figure
                                         key={photo.id}
-                                        className={`gallery-photo${photo.wide ? ' gallery-photo--wide' : ''} gallery-photo--tilt-${photo.tilt}`}
+                                        className={`gallery-photo${photo.featured ? ' gallery-photo--featured' : ''}`}
                                     >
-                                        <img
-                                            src={photo.src}
-                                            alt={photo.alt}
-                                            loading="lazy"
-                                            decoding="async"
-                                            width={photo.width}
-                                            height={photo.height}
-                                        />
+                                        <button
+                                            type="button"
+                                            className="gallery-photo__trigger"
+                                            onClick={() =>
+                                                setLightboxIndex(index)
+                                            }
+                                            aria-label={`Perbesar foto: ${photo.caption}`}
+                                        >
+                                            <img
+                                                src={photo.src}
+                                                alt={photo.alt}
+                                                loading="lazy"
+                                                decoding="async"
+                                                width={photo.width}
+                                                height={photo.height}
+                                                style={{
+                                                    objectPosition:
+                                                        photo.objectPosition ??
+                                                        'center 18%',
+                                                }}
+                                            />
+                                        </button>
                                         <figcaption>
-                                            <span>{photo.id}</span>{' '}
-                                            {photo.caption}
+                                            <span>{photo.id}</span>
+                                            <em>{photo.caption}</em>
                                         </figcaption>
                                     </figure>
                                 ))}
                             </div>
                         </section>
 
+                        {/* 06 · TANDA KASIH / AMPLOP DIGITAL */}
                         <section
                             id="hadiah"
-                            className="gift-section section-spacing section-paper"
+                            className="gift-section section-mist section-spacing"
                         >
-                            <GardenOrnament side="left" />
+                            <FloralCornerSpray side="left" tone="mauve" />
                             <div className="section-heading" data-reveal>
-                                <Gift size={32} strokeWidth={1} />
-                                <p className="eyebrow">Tanda kasih</p>
-                                <h2>
-                                    Doa Anda,
-                                    <br />
-                                    <em>hadiah terindah.</em>
-                                </h2>
-                                <TruntumDivider tone="raspberry" />
+                                <Gift size={28} strokeWidth={1.25} />
+                                <p className="eyebrow">Wedding Gift</p>
+                                <h2>Tanda Kasih</h2>
+                                <MelatiDivider tone="mauve" />
                                 <p>
-                                    Kehadiran dan doa restu sudah sangat
-                                    berarti.
-                                    <br />
-                                    Bagi yang ingin berbagi tanda kasih:
+                                    Doa restu Anda merupakan karunia yang sangat
+                                    berarti bagi kami. Apabila berkenan berbagi
+                                    tanda kasih, dapat melalui:
                                 </p>
                             </div>
+
                             <div className="gift-details" data-reveal>
                                 <details open>
                                     <summary>
-                                        <span>01</span> Hadiah pernikahan{' '}
+                                        <span>01</span> Transfer Rekening{' '}
                                         <ChevronDown size={18} />
                                     </summary>
                                     <div className="gift-detail-body gift-account-list">
                                         {invitation.gifts.map((account) => (
                                             <div
-                                                className="gift-account-item"
+                                                className="gift-account-card"
                                                 key={account.id}
                                             >
-                                                <ProtectedText className="eyebrow">
+                                                <ProtectedText className="eyebrow gift-provider">
                                                     {account.provider}
                                                 </ProtectedText>
                                                 <ProtectedText
@@ -461,7 +812,7 @@ export function InvitationMarkup({
                                                         account.number,
                                                     )}
                                                 </ProtectedText>
-                                                <p>
+                                                <p className="account-holder">
                                                     a.n.{' '}
                                                     <ProtectedText>
                                                         {account.holder}
@@ -469,60 +820,71 @@ export function InvitationMarkup({
                                                 </p>
                                                 <CopyButton
                                                     value={account.number}
-                                                    label="Salin nomor"
+                                                    label="Salin nomor rekening"
                                                     ariaLabel={`Salin nomor ${account.provider}`}
                                                 />
                                             </div>
                                         ))}
                                     </div>
                                 </details>
+
                                 <details>
                                     <summary>
-                                        <span>02</span> Kirim hadiah{' '}
+                                        <span>02</span> Kirim Hadiah{' '}
                                         <ChevronDown size={18} />
                                     </summary>
                                     <div className="gift-detail-body">
-                                        <p>
-                                            Penerima:{' '}
-                                            <ProtectedText>
+                                        <div className="gift-account-card">
+                                            <p className="eyebrow gift-provider">
+                                                Alamat Pengiriman
+                                            </p>
+                                            <p className="gift-recipient">
+                                                Penerima:{' '}
+                                                <ProtectedText as="strong">
+                                                    {
+                                                        invitation.giftDelivery
+                                                            .recipient
+                                                    }
+                                                </ProtectedText>
+                                            </p>
+                                            <ProtectedText
+                                                as="p"
+                                                className="gift-address"
+                                            >
                                                 {
                                                     invitation.giftDelivery
-                                                        .recipient
+                                                        .address
                                                 }
                                             </ProtectedText>
-                                        </p>
-                                        <ProtectedText as="p">
-                                            {invitation.giftDelivery.address}
-                                        </ProtectedText>
-                                        <CopyButton
-                                            value={`${invitation.giftDelivery.recipient} — ${invitation.giftDelivery.address}`}
-                                            label="Salin alamat"
-                                            ariaLabel="Salin alamat kirim hadiah"
-                                        />
+                                            <CopyButton
+                                                value={`${invitation.giftDelivery.recipient} — ${invitation.giftDelivery.address}`}
+                                                label="Salin alamat"
+                                                ariaLabel="Salin alamat kirim hadiah"
+                                            />
+                                        </div>
                                     </div>
                                 </details>
                             </div>
                         </section>
 
+                        {/* 07 · RSVP & UCAPAN DOA */}
                         <section
                             id="ucapan"
-                            className="rsvp-section section-spacing"
+                            className="rsvp-section section-paper section-spacing"
                         >
                             <div className="section-heading" data-reveal>
                                 <p className="eyebrow">
-                                    Sampai jumpa di hari bahagia
+                                    Ucapan &amp; Kehadiran
                                 </p>
-                                <h2>
-                                    Datang &<br />
-                                    <em>titipkan doa.</em>
-                                </h2>
+                                <h2>Titipkan Doa Restu</h2>
+                                <MelatiDivider tone="mauve" />
                                 <p>
-                                    Kabari kami tentang kehadiran Anda
-                                    <br />
-                                    dan tinggalkan sepatah doa untuk perjalanan
-                                    ini.
+                                    Konfirmasikan rencana kehadiran Anda dan
+                                    tinggalkan sepatah doa untuk perjalanan baru
+                                    kami.
                                 </p>
                             </div>
+
                             <form
                                 className="rsvp-form"
                                 onSubmit={model.submitWish}
@@ -555,6 +917,7 @@ export function InvitationMarkup({
                                         {model.form.errors.name}
                                     </p>
                                 )}
+
                                 <fieldset>
                                     <legend>Rencana kehadiran</legend>
                                     <div className="attendance-options">
@@ -589,8 +952,9 @@ export function InvitationMarkup({
                                         {model.form.errors.attendance}
                                     </p>
                                 )}
+
                                 <label htmlFor="wish-message">
-                                    Ucapan & doa
+                                    Ucapan &amp; doa
                                 </label>
                                 <textarea
                                     id="wish-message"
@@ -598,7 +962,7 @@ export function InvitationMarkup({
                                     rows={4}
                                     required
                                     maxLength={1000}
-                                    placeholder="Tuliskan doa baik Anda di sini…"
+                                    placeholder="Tuliskan doa terbaik Anda untuk Febri & Agis…"
                                     value={model.form.data.message}
                                     onChange={(event) =>
                                         model.form.setData(
@@ -623,28 +987,35 @@ export function InvitationMarkup({
                                         {model.form.errors.message}
                                     </p>
                                 )}
+
                                 <p className="form-hint">
-                                    Nama, kehadiran, dan ucapan akan tampil di
-                                    undangan.
+                                    Nama, kehadiran, dan ucapan akan ditampilkan
+                                    di halaman undangan.
                                 </p>
+
                                 <button
-                                    className="garden-button"
+                                    className="heritage-button"
                                     disabled={model.form.processing}
                                     type="submit"
                                 >
-                                    <Send size={16} />{' '}
-                                    {model.form.processing
-                                        ? 'Mengirim…'
-                                        : 'Kirim konfirmasi & ucapan'}
+                                    <Send size={15} />
+                                    <span>
+                                        {model.form.processing
+                                            ? 'Mengirim…'
+                                            : 'Kirim Konfirmasi & Ucapan'}
+                                    </span>
                                 </button>
+
                                 <p className="form-status" role="status">
                                     {model.formStatus}
                                 </p>
                             </form>
+
                             <div className="wish-heading">
-                                <h3>Doa-doa baik</h3>
+                                <h3>Doa-Doa Baik</h3>
                                 <span>{model.wishTotal} ucapan</span>
                             </div>
+
                             <div className="wish-list">
                                 {model.wishes.length ? (
                                     model.wishes.map((wish) => (
@@ -658,42 +1029,46 @@ export function InvitationMarkup({
                                                     .toLocaleUpperCase('id')}
                                             </div>
                                             <div>
-                                                <h4 translate="no">
-                                                    {wish.name}
-                                                </h4>
-                                                <span className="wish-attendance">
-                                                    {
-                                                        attendanceLabels[
-                                                            wish.attendance
-                                                        ]
-                                                    }
-                                                </span>
+                                                <div className="wish-meta">
+                                                    <h4 translate="no">
+                                                        {wish.name}
+                                                    </h4>
+                                                    <span className="wish-attendance">
+                                                        {
+                                                            attendanceLabels[
+                                                                wish.attendance
+                                                            ]
+                                                        }
+                                                    </span>
+                                                </div>
                                                 <p>{wish.message}</p>
                                             </div>
                                         </article>
                                     ))
                                 ) : (
                                     <div className="wishes-empty">
-                                        <Sparkles size={26} strokeWidth={1} />
+                                        <Sparkles size={24} strokeWidth={1.2} />
                                         <p>
-                                            Jadilah yang pertama menitipkan doa.
-                                            <br />
-                                            Kami senang mendengar kabar dari
-                                            Anda.
+                                            Jadilah yang pertama menitipkan doa
+                                            untuk{' '}
+                                            {invitation.coupleDisplay.pairLabel}
+                                            .
                                         </p>
                                     </div>
                                 )}
                             </div>
+
                             {model.nextWishCursor && (
                                 <button
-                                    className="text-link"
+                                    type="button"
+                                    className="text-link wish-more-button"
                                     onClick={() => void model.loadMoreWishes()}
                                     disabled={model.wishesLoading}
                                 >
                                     {model.wishesLoading
                                         ? 'Memuat ucapan…'
                                         : 'Baca ucapan lainnya'}{' '}
-                                    <ChevronDown size={16} />
+                                    <ChevronDown size={15} />
                                 </button>
                             )}
                             {model.wishesError && (
@@ -703,38 +1078,57 @@ export function InvitationMarkup({
                             )}
                         </section>
 
+                        {/* 08 · FOOTER PENUTUP */}
                         <footer className="invitation-footer">
-                            <GardenOrnament />
-                            <JavaneseGunungan
-                                tone="cream"
-                                size={68}
-                                className="footer-gunungan"
-                            />
-                            <p className="eyebrow">
-                                Dengan cinta & rasa syukur
-                            </p>
-                            <ProtectedText as="h2">
-                                {invitation.bride.short}
-                                <span>&</span>
-                                {invitation.groom.short}
-                            </ProtectedText>
-                            <p>
-                                Terima kasih sudah menjadi bagian
-                                <br />
-                                dari hari bahagia kami.
-                            </p>
-                            <p className="footer-date">28 MARET 2027</p>
-                            <a className="text-link" href="#beranda">
-                                Kembali ke awal <ArrowUpRight size={16} />
-                            </a>
+                            <div className="footer-inner">
+                                <JavaneseGunungan
+                                    tone="plum"
+                                    size={62}
+                                    className="footer-gunungan"
+                                />
+                                <p className="eyebrow">
+                                    Wassalamu’alaikum Warahmatullahi Wabarakatuh
+                                </p>
+                                <p className="footer-thanks">
+                                    Atas kehadiran serta doa restu
+                                    Bapak/Ibu/Saudara/i, kami mengucapkan terima
+                                    kasih yang sebesar-besarnya.
+                                </p>
+                                <h2 className="footer-names">
+                                    <ProtectedText>
+                                        {invitation.coupleDisplay.firstShort}
+                                    </ProtectedText>
+                                    <span className="script-amp">&amp;</span>
+                                    <ProtectedText>
+                                        {invitation.coupleDisplay.secondShort}
+                                    </ProtectedText>
+                                </h2>
+                                <p className="footer-date">
+                                    {invitation.date.compactLabel}
+                                </p>
+                                <div className="footer-actions">
+                                    <span className="footer-song">
+                                        <Music size={12} />{' '}
+                                        {invitation.musicTitle}
+                                    </span>
+                                    <a
+                                        className="text-link footer-top-link"
+                                        href="#beranda"
+                                    >
+                                        Kembali ke atas{' '}
+                                        <ArrowUpRight size={15} />
+                                    </a>
+                                </div>
+                            </div>
                         </footer>
                     </main>
                 </div>
             )}
+
             {opened && (
                 <>
-                    <GardenPetals className="page-petals" />
-                    <nav className="garden-nav" aria-label="Bagian undangan">
+                    <LavenderPetals className="page-petals" />
+                    <nav className="heritage-nav" aria-label="Bagian undangan">
                         {navigation.map(({ id, label, icon: Icon }) => (
                             <a
                                 key={id}
@@ -745,66 +1139,74 @@ export function InvitationMarkup({
                                         : undefined
                                 }
                             >
-                                <Icon size={18} strokeWidth={1.6} />
+                                <Icon size={17} strokeWidth={1.6} />
                                 <span>{label}</span>
                             </a>
                         ))}
                     </nav>
-                    <div className="music-control">
-                        <button
-                            type="button"
-                            className={
-                                model.music.starting && !model.music.playing
-                                    ? 'is-starting'
-                                    : undefined
-                            }
-                            onClick={model.music.toggle}
-                            disabled={model.music.starting}
-                            aria-label={
-                                model.music.playing
-                                    ? 'Jeda musik undangan'
-                                    : 'Putar musik undangan'
-                            }
-                            aria-pressed={model.music.playing}
-                        >
-                            <svg
-                                className="music-progress"
-                                viewBox="0 0 50 50"
-                                aria-hidden="true"
-                            >
-                                <circle
-                                    className="music-progress__track"
-                                    cx="25"
-                                    cy="25"
-                                    r={MUSIC_PROGRESS_RADIUS}
-                                />
-                                <circle
-                                    ref={model.music.setProgressRing}
-                                    className="music-progress__bar"
-                                    cx="25"
-                                    cy="25"
-                                    r={MUSIC_PROGRESS_RADIUS}
-                                    strokeDasharray={
-                                        MUSIC_PROGRESS_CIRCUMFERENCE
-                                    }
-                                    strokeDashoffset={
-                                        MUSIC_PROGRESS_CIRCUMFERENCE
-                                    }
-                                />
-                            </svg>
-                            <span className="music-control__icon">
-                                {model.music.playing ? (
-                                    <Pause size={17} />
-                                ) : (
-                                    <Play size={17} />
-                                )}
-                            </span>
-                        </button>
-                        {model.music.error && (
-                            <p role="alert">{model.music.error}</p>
-                        )}
-                    </div>
                 </>
+            )}
+
+            <div
+                className={`music-control${!opened ? ' music-control--cover' : ''}`}
+            >
+                <button
+                    type="button"
+                    className={
+                        model.music.starting && !model.music.playing
+                            ? 'is-starting'
+                            : model.music.playing
+                              ? 'is-playing'
+                              : undefined
+                    }
+                    onClick={model.music.toggle}
+                    disabled={model.music.starting}
+                    aria-label={
+                        model.music.playing
+                            ? `Jeda musik ${invitation.musicTitle}`
+                            : `Putar musik ${invitation.musicTitle}`
+                    }
+                    aria-pressed={model.music.playing}
+                >
+                    <svg
+                        className="music-progress"
+                        viewBox="0 0 50 50"
+                        aria-hidden="true"
+                    >
+                        <circle
+                            className="music-progress__track"
+                            cx="25"
+                            cy="25"
+                            r={MUSIC_PROGRESS_RADIUS}
+                        />
+                        <circle
+                            ref={model.music.setProgressRing}
+                            className="music-progress__bar"
+                            cx="25"
+                            cy="25"
+                            r={MUSIC_PROGRESS_RADIUS}
+                            strokeDasharray={MUSIC_PROGRESS_CIRCUMFERENCE}
+                            strokeDashoffset={MUSIC_PROGRESS_CIRCUMFERENCE}
+                        />
+                    </svg>
+                    <span className="music-control__icon">
+                        {model.music.playing ? (
+                            <Pause size={16} />
+                        ) : (
+                            <Play size={16} />
+                        )}
+                    </span>
+                </button>
+                {model.music.error && <p role="alert">{model.music.error}</p>}
+            </div>
+
+            {lightboxIndex !== null && (
+                <GalleryLightbox
+                    photos={invitation.gallery}
+                    activeIndex={lightboxIndex}
+                    onClose={() => setLightboxIndex(null)}
+                    onNavigate={setLightboxIndex}
+                />
             )}
         </>
     );

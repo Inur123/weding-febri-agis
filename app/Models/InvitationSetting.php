@@ -14,14 +14,14 @@ class InvitationSetting extends Model
     public const DEFAULT_MESSAGE_TEMPLATE = "Kepada Yth.\nBapak/Ibu/Saudara/i\n{{nama_tamu}}\n\n"
         ."---\n\n"
         ."Assalamualaikum Warahmatullahi Wabarakatuh\n\n"
-        ."Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, teman sekaligus rekan, untuk menghadiri pernikahan kami pada Minggu 28 Maret 2027.\n\n"
+        ."Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, teman sekaligus rekan, untuk menghadiri pernikahan kami pada Minggu, 31 Januari 2027.\n\n"
         ."Berikut link undangan kami, untuk info lengkap dari acara, bisa kunjungi :\n\n"
         ."{{link_undangan}}\n\n"
         ."Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n"
         ."Wassalamualaikum Warahmatullahi Wabarakatuh\n\n"
         ."Terima Kasih\n\n"
         ."Hormat kami,\n"
-        .'Dotul & Rama';
+        .'Febri & Agis';
 
     /** @var list<string> */
     protected $fillable = ['id', 'message_template', 'access_enabled', 'max_devices'];

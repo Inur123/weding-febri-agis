@@ -69,43 +69,43 @@ function withTemporaryEnvironment(array $overrides, callable $callback): void
 test('subpath deployment registers prefixed routes, root redirect, JSON API errors, assets, and session isolation', function () {
     withTemporaryEnvironment([
         'APP_URL' => 'https://undangan.titipmoment.id',
-        'APP_PATH_PREFIX' => 'dotul-rama',
+        'APP_PATH_PREFIX' => 'febri-agis',
         'ASSET_URL' => '',
         'SESSION_PATH' => '',
         'SESSION_COOKIE' => '',
     ], function () {
         $this->refreshApplication();
 
-        expect(config('app.path_prefix'))->toBe('dotul-rama')
-            ->and(config('app.asset_url'))->toBe('https://undangan.titipmoment.id/dotul-rama')
-            ->and(config('filesystems.disks.public.url'))->toBe('https://undangan.titipmoment.id/dotul-rama/storage')
-            ->and(config('fortify.prefix'))->toBe('dotul-rama')
-            ->and(config('fortify.home'))->toBe('/dotul-rama/dashboard')
-            ->and(config('session.path'))->toBe('/dotul-rama')
-            ->and(config('session.cookie'))->toBe('dotul-rama-session');
+        expect(config('app.path_prefix'))->toBe('febri-agis')
+            ->and(config('app.asset_url'))->toBe('https://undangan.titipmoment.id/febri-agis')
+            ->and(config('filesystems.disks.public.url'))->toBe('https://undangan.titipmoment.id/febri-agis/storage')
+            ->and(config('fortify.prefix'))->toBe('febri-agis')
+            ->and(config('fortify.home'))->toBe('/febri-agis/dashboard')
+            ->and(config('session.path'))->toBe('/febri-agis')
+            ->and(config('session.cookie'))->toBe('febri-agis-session');
 
-        expect(route('home', absolute: false))->toBe('/dotul-rama')
-            ->and(route('login', absolute: false))->toBe('/dotul-rama/login')
-            ->and(route('dashboard', absolute: false))->toBe('/dotul-rama/dashboard')
-            ->and(route('undangan', ['to' => 'zainur'], absolute: false))->toBe('/dotul-rama/mengundang?to=zainur')
-            ->and(route('api.rsvp.index', absolute: false))->toBe('/dotul-rama/api/rsvp')
-            ->and(route('profile.edit', absolute: false))->toBe('/dotul-rama/settings/profile');
+        expect(route('home', absolute: false))->toBe('/febri-agis')
+            ->and(route('login', absolute: false))->toBe('/febri-agis/login')
+            ->and(route('dashboard', absolute: false))->toBe('/febri-agis/dashboard')
+            ->and(route('undangan', ['to' => 'zainur'], absolute: false))->toBe('/febri-agis/mengundang?to=zainur')
+            ->and(route('api.rsvp.index', absolute: false))->toBe('/febri-agis/api/rsvp')
+            ->and(route('profile.edit', absolute: false))->toBe('/febri-agis/settings/profile');
 
-        $this->get('/dotul-rama')->assertRedirect('/dotul-rama/login');
-        $this->get('/dotul-rama/login')->assertOk();
+        $this->get('/febri-agis')->assertRedirect('/febri-agis/login');
+        $this->get('/febri-agis/login')->assertOk();
 
         // Prefixed API routes render JSON exceptions even without Accept: application/json.
-        $this->get('/dotul-rama/api/rsvp?to=slug-tidak-ada')
+        $this->get('/febri-agis/api/rsvp?to=slug-tidak-ada')
             ->assertNotFound()
             ->assertHeader('content-type', 'application/json');
 
-        // Production Vite asset URLs are isolated under /dotul-rama/build/.
+        // Production Vite asset URLs are isolated under /febri-agis/build/.
         Vite::useHotFile(storage_path('framework/testing-no-hot'));
 
         expect(InvitationAssets::shareImageUrl())
-            ->toStartWith('https://undangan.titipmoment.id/dotul-rama/build/assets/')
+            ->toStartWith('https://undangan.titipmoment.id/febri-agis/build/assets/')
             ->and(InvitationAssets::styleUrls()['style'])
-            ->toStartWith('https://undangan.titipmoment.id/dotul-rama/build/assets/');
+            ->toStartWith('https://undangan.titipmoment.id/febri-agis/build/assets/');
     });
 
     $this->refreshApplication();
@@ -114,16 +114,16 @@ test('subpath deployment registers prefixed routes, root redirect, JSON API erro
 test('explicit ASSET_URL and SESSION_PATH overrides take precedence under subpath prefix', function () {
     withTemporaryEnvironment([
         'APP_URL' => 'https://undangan.titipmoment.id',
-        'APP_PATH_PREFIX' => 'dotul-rama',
-        'ASSET_URL' => 'https://cdn.titipmoment.id/dotul-rama',
+        'APP_PATH_PREFIX' => 'febri-agis',
+        'ASSET_URL' => 'https://cdn.titipmoment.id/febri-agis',
         'SESSION_PATH' => '/custom-path',
-        'SESSION_COOKIE' => 'custom-dotul-session',
+        'SESSION_COOKIE' => 'custom-febri-session',
     ], function () {
         $this->refreshApplication();
 
-        expect(config('app.asset_url'))->toBe('https://cdn.titipmoment.id/dotul-rama')
+        expect(config('app.asset_url'))->toBe('https://cdn.titipmoment.id/febri-agis')
             ->and(config('session.path'))->toBe('/custom-path')
-            ->and(config('session.cookie'))->toBe('custom-dotul-session');
+            ->and(config('session.cookie'))->toBe('custom-febri-session');
     });
 
     $this->refreshApplication();
@@ -133,15 +133,15 @@ test('guest access cookie is scoped to the subpath session path and namespaced p
     InvitationSetting::query()->delete();
 
     config([
-        'app.path_prefix' => 'dotul-rama',
-        'session.path' => '/dotul-rama',
+        'app.path_prefix' => 'febri-agis',
+        'session.path' => '/febri-agis',
     ]);
 
     $guest = Guest::factory()->create(['name' => 'Ibu Sari']);
     InvitationSetting::factory()->create(['id' => 1, 'access_enabled' => true]);
 
     $access = app(GuestAccess::class);
-    $expectedCookieName = "dotul_rama_invitation_guest_{$guest->id}";
+    $expectedCookieName = "febri_agis_invitation_guest_{$guest->id}";
 
     expect($access->cookieName($guest))->toBe($expectedCookieName);
 
@@ -151,7 +151,7 @@ test('guest access cookie is scoped to the subpath session path and namespaced p
     $cookie = $response->getCookie($expectedCookieName);
 
     expect($cookie)->not->toBeNull()
-        ->and($cookie?->getPath())->toBe('/dotul-rama')
+        ->and($cookie?->getPath())->toBe('/febri-agis')
         ->and($response->getCookie("invitation_guest_{$guest->id}"))->toBeNull();
 
     // Unprefixed cookie from another invitation does not grant access.
@@ -168,7 +168,7 @@ test('guest access cookie is scoped to the subpath session path and namespaced p
 test('deleting profile redirects to the prefixed home route under subpath deployment', function () {
     withTemporaryEnvironment([
         'APP_URL' => 'https://undangan.titipmoment.id',
-        'APP_PATH_PREFIX' => 'dotul-rama',
+        'APP_PATH_PREFIX' => 'febri-agis',
     ], function () {
         $this->refreshApplication();
 
@@ -176,13 +176,13 @@ test('deleting profile redirects to the prefixed home route under subpath deploy
 
         $response = $this
             ->actingAs($user)
-            ->delete('/dotul-rama/settings/profile', [
+            ->delete('/febri-agis/settings/profile', [
                 'password' => 'password',
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('https://undangan.titipmoment.id/dotul-rama');
+            ->assertRedirect('https://undangan.titipmoment.id/febri-agis');
 
         $this->assertGuest();
         expect($user->fresh())->toBeNull();
