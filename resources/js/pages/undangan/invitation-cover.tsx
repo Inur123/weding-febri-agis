@@ -6,8 +6,11 @@ import {
     type PointerEvent,
 } from 'react';
 import { ProtectedText } from '@/components/protected-text';
-import { invitation } from './invitation-data';
-import { dismissInvitationLoader } from './invitation-loader';
+import { allInvitationImageUrls, invitation } from './invitation-data';
+import {
+    dismissInvitationLoader,
+    preloadInvitationImages,
+} from './invitation-loader';
 import { LavenderPetals } from './invitation-atmosphere';
 import {
     HeritageCorner,
@@ -16,6 +19,7 @@ import {
     JavaneseHeritageCrest,
     MelatiDivider,
 } from './invitation-javanese';
+import { waitForInvitationAudioReady } from './use-invitation-music';
 import type { useInvitation } from './use-invitation';
 
 export function HeritageScenicPanel({
@@ -82,7 +86,14 @@ export function HeritageScenicPanel({
                 });
             });
 
-        const waitForImages = Promise.all(criticalImages.map(waitForImage));
+        const waitForImages = Promise.all([
+            ...criticalImages.map(waitForImage),
+            preloadInvitationImages(allInvitationImageUrls),
+        ]);
+
+        const waitForAudio = Promise.resolve().then(() =>
+            waitForInvitationAudioReady(2000),
+        );
 
         const waitForFonts =
             'fonts' in document && document.fonts?.ready
@@ -94,16 +105,18 @@ export function HeritageScenicPanel({
                   ])
                 : Promise.resolve();
 
-        void Promise.all([waitForImages, waitForFonts]).then(() => {
-            if (cancelled) return;
-            raf1 = window.requestAnimationFrame(() => {
-                raf2 = window.requestAnimationFrame(() => {
-                    if (!cancelled) {
-                        dismissInvitationLoader();
-                    }
+        void Promise.all([waitForImages, waitForFonts, waitForAudio]).then(
+            () => {
+                if (cancelled) return;
+                raf1 = window.requestAnimationFrame(() => {
+                    raf2 = window.requestAnimationFrame(() => {
+                        if (!cancelled) {
+                            dismissInvitationLoader();
+                        }
+                    });
                 });
-            });
-        });
+            },
+        );
 
         return () => {
             cancelled = true;
@@ -180,7 +193,7 @@ export function HeritageScenicPanel({
                     height="1248"
                     decoding={priority ? 'sync' : 'async'}
                     fetchPriority={priority ? 'high' : 'auto'}
-                    loading={priority ? 'eager' : 'lazy'}
+                    loading="eager"
                 />
                 <div className="heritage-scene__mist" aria-hidden="true" />
                 <div className="heritage-scene__center">

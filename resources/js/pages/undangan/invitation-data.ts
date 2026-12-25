@@ -141,6 +141,16 @@ export const invitation = {
     },
 };
 
+export const allInvitationImageUrls: readonly string[] = Array.from(
+    new Set([
+        invitation.scenicArtwork,
+        invitation.coupleHeroPhoto.src,
+        invitation.groom.photo,
+        invitation.bride.photo,
+        ...invitation.gallery.map((photo) => photo.src),
+    ]),
+);
+
 export const attendanceLabels: Record<Attendance, string> = {
     hadir: 'Hadir',
     tidak: 'Berhalangan',

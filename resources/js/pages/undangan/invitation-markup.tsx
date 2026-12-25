@@ -193,8 +193,20 @@ function GalleryLightbox({
     onNavigate: (nextIndex: number) => void;
 }) {
     const photo = photos[activeIndex];
+    const touchStartXRef = useRef<number | null>(null);
+
+    const handlePrev = () => {
+        onNavigate((activeIndex - 1 + photos.length) % photos.length);
+    };
+
+    const handleNext = () => {
+        onNavigate((activeIndex + 1) % photos.length);
+    };
 
     useEffect(() => {
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 onClose();
@@ -205,7 +217,10 @@ function GalleryLightbox({
             }
         };
         window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener('keydown', onKeyDown);
+        };
     }, [activeIndex, onClose, onNavigate, photos.length]);
 
     if (!photo) return null;
@@ -219,50 +234,113 @@ function GalleryLightbox({
             onClick={onClose}
         >
             <div
-                className="gallery-lightbox__dialog"
+                className="gallery-lightbox__shell"
                 onClick={(event) => event.stopPropagation()}
+                onTouchStart={(event) => {
+                    touchStartXRef.current =
+                        event.changedTouches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(event) => {
+                    const startX = touchStartXRef.current;
+                    touchStartXRef.current = null;
+                    const endX = event.changedTouches[0]?.clientX;
+                    if (startX === null || endX === undefined) return;
+                    const deltaX = endX - startX;
+                    if (Math.abs(deltaX) < 42) return;
+                    if (deltaX < 0) {
+                        handleNext();
+                    } else {
+                        handlePrev();
+                    }
+                }}
             >
-                <button
-                    type="button"
-                    className="gallery-lightbox__close"
-                    onClick={onClose}
-                    aria-label="Tutup pratinjau foto"
+                <div className="gallery-lightbox__topbar">
+                    <span className="gallery-lightbox__counter">
+                        {String(activeIndex + 1).padStart(2, '0')} /{' '}
+                        {String(photos.length).padStart(2, '0')}
+                    </span>
+                    <button
+                        type="button"
+                        className="gallery-lightbox__close"
+                        onClick={onClose}
+                        aria-label="Tutup pratinjau foto"
+                    >
+                        <X size={20} />
+                    </button>
+                </div>
+
+                <div className="gallery-lightbox__stage">
+                    <button
+                        type="button"
+                        className="gallery-lightbox__nav gallery-lightbox__nav--prev"
+                        onClick={handlePrev}
+                        aria-label="Foto sebelumnya"
+                    >
+                        <ChevronLeft size={22} />
+                    </button>
+
+                    <figure className="gallery-lightbox__figure">
+                        <img
+                            src={photo.src}
+                            alt={photo.alt}
+                            width={photo.width}
+                            height={photo.height}
+                            loading="eager"
+                            decoding="sync"
+                        />
+                        <figcaption>
+                            <span>{photo.id}</span> {photo.caption}
+                        </figcaption>
+                    </figure>
+
+                    <button
+                        type="button"
+                        className="gallery-lightbox__nav gallery-lightbox__nav--next"
+                        onClick={handleNext}
+                        aria-label="Foto berikutnya"
+                    >
+                        <ChevronRight size={22} />
+                    </button>
+                </div>
+
+                <div
+                    className="gallery-lightbox__dock"
+                    aria-label="Navigasi galeri"
                 >
-                    <X size={20} />
-                </button>
-                <button
-                    type="button"
-                    className="gallery-lightbox__nav gallery-lightbox__nav--prev"
-                    onClick={() =>
-                        onNavigate(
-                            (activeIndex - 1 + photos.length) % photos.length,
-                        )
-                    }
-                    aria-label="Foto sebelumnya"
-                >
-                    <ChevronLeft size={22} />
-                </button>
-                <figure className="gallery-lightbox__figure">
-                    <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        width={photo.width}
-                        height={photo.height}
-                    />
-                    <figcaption>
-                        <span>{photo.id}</span> {photo.caption}
-                    </figcaption>
-                </figure>
-                <button
-                    type="button"
-                    className="gallery-lightbox__nav gallery-lightbox__nav--next"
-                    onClick={() =>
-                        onNavigate((activeIndex + 1) % photos.length)
-                    }
-                    aria-label="Foto berikutnya"
-                >
-                    <ChevronRight size={22} />
-                </button>
+                    <button
+                        type="button"
+                        className="gallery-lightbox__dock-nav"
+                        onClick={handlePrev}
+                        aria-label="Foto sebelumnya"
+                    >
+                        <ChevronLeft size={20} />
+                    </button>
+                    <div
+                        className="gallery-lightbox__dots"
+                        role="tablist"
+                        aria-label="Pilih foto"
+                    >
+                        {photos.map((item, idx) => (
+                            <button
+                                key={item.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={idx === activeIndex}
+                                aria-label={`Foto ${item.id}: ${item.caption}`}
+                                className={`gallery-lightbox__dot${idx === activeIndex ? ' is-active' : ''}`}
+                                onClick={() => onNavigate(idx)}
+                            />
+                        ))}
+                    </div>
+                    <button
+                        type="button"
+                        className="gallery-lightbox__dock-nav"
+                        onClick={handleNext}
+                        aria-label="Foto berikutnya"
+                    >
+                        <ChevronRight size={20} />
+                    </button>
+                </div>
             </div>
         </div>
     );
@@ -571,8 +649,8 @@ export function InvitationMarkup({
                                                 <img
                                                     src={person.photo}
                                                     alt={person.photoAlt}
-                                                    loading="lazy"
-                                                    decoding="async"
+                                                    loading="eager"
+                                                    decoding="sync"
                                                     width="900"
                                                     height="1600"
                                                 />
@@ -751,8 +829,8 @@ export function InvitationMarkup({
                                             <img
                                                 src={photo.src}
                                                 alt={photo.alt}
-                                                loading="lazy"
-                                                decoding="async"
+                                                loading="eager"
+                                                decoding="sync"
                                                 width={photo.width}
                                                 height={photo.height}
                                                 style={{

@@ -4,6 +4,36 @@ import invitationMusicSource from '../../../audio/sarining-kartika.mp3';
 export const MUSIC_PROGRESS_RADIUS = 22.5;
 export const MUSIC_PROGRESS_CIRCUMFERENCE = 2 * Math.PI * MUSIC_PROGRESS_RADIUS;
 
+let activeAudio: HTMLAudioElement | null = null;
+let audioReady = false;
+const audioReadyListeners = new Set<() => void>();
+
+function markAudioReady(): void {
+    if (audioReady) {
+        return;
+    }
+    audioReady = true;
+    audioReadyListeners.forEach((listener) => listener());
+    audioReadyListeners.clear();
+}
+
+export function waitForInvitationAudioReady(timeoutMs = 2000): Promise<void> {
+    if (audioReady || !activeAudio || activeAudio.readyState >= 2) {
+        return Promise.resolve();
+    }
+
+    return new Promise((resolve) => {
+        const done = () => {
+            window.clearTimeout(timer);
+            audioReadyListeners.delete(done);
+            resolve();
+        };
+
+        const timer = window.setTimeout(done, timeoutMs);
+        audioReadyListeners.add(done);
+    });
+}
+
 export function useInvitationMusic() {
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const ringRef = useRef<SVGCircleElement | null>(null);
@@ -177,13 +207,26 @@ export function useInvitationMusic() {
             syncProgress();
         };
 
+        const handleAudioReady = () => {
+            markAudioReady();
+            syncProgress();
+        };
+
         audio.addEventListener('play', handlePlay);
         audio.addEventListener('pause', handlePause);
         audio.addEventListener('timeupdate', syncProgress);
         audio.addEventListener('loadedmetadata', syncProgress);
+        audio.addEventListener('loadeddata', handleAudioReady);
+        audio.addEventListener('canplay', handleAudioReady);
+        audio.addEventListener('error', handleAudioReady);
         audio.addEventListener('durationchange', syncProgress);
         audio.addEventListener('seeked', syncProgress);
         audioRef.current = audio;
+        activeAudio = audio;
+        audioReady = audio.readyState >= 2;
+        if (audioReady) {
+            markAudioReady();
+        }
 
         const onVisibilityChange = () => {
             if (document.hidden) {
@@ -218,12 +261,19 @@ export function useInvitationMusic() {
             audio.removeEventListener('pause', handlePause);
             audio.removeEventListener('timeupdate', syncProgress);
             audio.removeEventListener('loadedmetadata', syncProgress);
+            audio.removeEventListener('loadeddata', handleAudioReady);
+            audio.removeEventListener('canplay', handleAudioReady);
+            audio.removeEventListener('error', handleAudioReady);
             audio.removeEventListener('durationchange', syncProgress);
             audio.removeEventListener('seeked', syncProgress);
             audio.pause();
             audio.removeAttribute('src');
             audio.load();
             audioRef.current = null;
+            if (activeAudio === audio) {
+                activeAudio = null;
+                audioReady = false;
+            }
         };
     }, [start, stop, syncProgress]);
 

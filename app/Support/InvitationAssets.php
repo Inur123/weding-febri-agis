@@ -16,6 +16,10 @@ final class InvitationAssets
 
     private const COUPLE_PORTRAIT_SOURCE = 'resources/images/prewedding/couple-portrait.jpg';
 
+    private const BRIDE_PORTRAIT_SOURCE = 'resources/images/prewedding/bride-portrait.jpg';
+
+    private const GROOM_PORTRAIT_SOURCE = 'resources/images/prewedding/groom-portrait.jpg';
+
     private const STYLE_SOURCE = 'resources/css/undangan/style.css';
 
     private const COMPAT_STYLE_SOURCE = 'resources/css/undangan/compat.css';
@@ -43,6 +47,17 @@ final class InvitationAssets
     public static function couplePortraitUrl(): string
     {
         return Vite::asset(self::COUPLE_PORTRAIT_SOURCE);
+    }
+
+    /** @return list<string> */
+    public static function preloadImageUrls(): array
+    {
+        return [
+            self::scenicImageUrl(),
+            self::couplePortraitUrl(),
+            Vite::asset(self::BRIDE_PORTRAIT_SOURCE),
+            Vite::asset(self::GROOM_PORTRAIT_SOURCE),
+        ];
     }
 
     /** @return array{style: string, compat: string} */

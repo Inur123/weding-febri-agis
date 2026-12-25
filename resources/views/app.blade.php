@@ -15,8 +15,7 @@
             $invitationGuestName = data_get($page, 'props.guestName');
             $invitationCoverImage = InvitationAssets::coverImageUrl();
             $invitationShareImage = InvitationAssets::shareImageUrl();
-            $invitationScenicImage = InvitationAssets::scenicImageUrl();
-            $invitationCouplePortrait = InvitationAssets::couplePortraitUrl();
+            $invitationPreloadImages = InvitationAssets::preloadImageUrls();
             $invitationStyles = InvitationAssets::styleUrls();
         @endphp
 
@@ -65,9 +64,9 @@
         </style>
 
         @if ($isPublicInvitation)
-            <link rel="preload" as="image" href="{{ $invitationScenicImage }}" fetchpriority="high">
-            <link rel="preload" as="image" href="{{ $invitationCoverImage }}" fetchpriority="high">
-            <link rel="preload" as="image" href="{{ $invitationCouplePortrait }}">
+            @foreach ($invitationPreloadImages as $preloadImageUrl)
+                <link rel="preload" as="image" href="{{ $preloadImageUrl }}" fetchpriority="high">
+            @endforeach
             <link rel="stylesheet" href="{{ $invitationStyles['style'] }}" data-inertia="invitation-style">
             <link rel="stylesheet" href="{{ $invitationStyles['compat'] }}" data-inertia="invitation-compat">
             <style>

@@ -74,6 +74,17 @@ test('invitation share metadata uses the heritage illustration and personal gues
     $response->assertInertia(fn ($page) => $page
         ->where('invitationAssets.style', InvitationAssets::styleUrls()['style'])
         ->where('invitationAssets.compat', InvitationAssets::styleUrls()['compat']));
+
+    $preloadUrls = InvitationAssets::preloadImageUrls();
+
+    expect($preloadUrls)->toHaveCount(4);
+
+    foreach ($preloadUrls as $preloadUrl) {
+        $response->assertSee(
+            '<link rel="preload" as="image" href="'.$preloadUrl.'" fetchpriority="high">',
+            false,
+        );
+    }
 });
 
 test('public visitors cannot access guest and RSVP management', function () {
